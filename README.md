@@ -73,7 +73,7 @@ The assignment explicitly permits typed staff names and does not require a login
 
 ## Learning and AI use — complete before submission
 
-**AI disclosure:** ChatGPT generated this separate implementation, tests, design, and documentation in response to the supplied assignment. The sample dataset was recovered from the provided reference ZIP; the application was written separately rather than copying the reference project's source. AI ran tests and build checks and attempted browser smoke checks. An environment-provided Chromium launcher was present but its executable was missing, so the test environment needed adjustment. Do not claim this was written without AI.
+**AI disclosure:** ChatGPT generated this separate implementation, tests, design, and documentation in response to the supplied assignment. The sample dataset was recovered from the provided reference ZIP; the application was written separately rather than copying the reference project's source. AI verified all 12 automated tests, the production build, and Chromium browser smoke checks (filtering, hold/resume/advance, history, queue, customer lookup and mobile layout). The initial browser check found page-width overflow on mobile; AI replaced the wide table with stacked mobile order cards and reran the browser check successfully. An environment-provided Chromium launcher was also missing its executable; a temporary test-only Chromium binary was used. Do not claim this was written without AI.
 
 **Your own reflection is required.** Pick a tool that is actually new to you (for example Express or Node's SQLite API, if genuinely new), study its documentation and implement or modify a small feature yourself. Answer:
 1. What tool did you learn, how did you learn it, and what confused you?

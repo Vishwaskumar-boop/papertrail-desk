@@ -28,7 +28,7 @@ function Desk() {
   const total = data?.orders.length ?? 0
   const counts = (['Late','At risk','On track','Delivered'] as Health[]).map(label => ({ label, count: data?.orders.filter(o => o.health === label).length ?? 0 }))
   const sorted = data ? queueView ? data.queue.map(ref => data.orders.find(o => o.reference === ref)!).filter(Boolean)
-    : [...data.orders].sort((a,b) => a.dueDate.localeCompare(b.dueDate) || a.reference.localeCompare(b.reference)) : []
+    : [...data.orders].sort((a,b) => Number(a.stage === 'DELIVERED') - Number(b.stage === 'DELIVERED') || a.dueDate.localeCompare(b.dueDate) || a.reference.localeCompare(b.reference)) : []
   const shown = sorted.filter(o => (stage === 'all' || stage === o.stage) && (health === 'all' || health === o.health) &&
     (o.reference+' '+o.customerName).toLowerCase().includes(query.trim().toLowerCase()))
   return <div className="shell">
@@ -58,20 +58,20 @@ function Desk() {
           <section className="table-card" aria-label={queueView ? 'Priority orders' : 'Orders'}>
             <div className="table-head"><div><h2>{queueView ? 'Recommended worklist' : 'Orders'}</h2><p>{shown.length} of {sorted.length} {queueView ? 'recommendations' : 'orders'}</p></div>
               <div className="filters">
-                <label className="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search orders" placeholder="Reference or customer" value={query} onChange={e => setQuery(e.target.value)}/></label>
-                <label><span>Stage</span><select value={stage} onChange={e => setStage(e.target.value)}><option value="all">All stages</option>{[...stages,'ON_HOLD' as const].map(s => <option key={s} value={s}>{stageLabel[s]}</option>)}</select></label>
-                <label><span>Timing</span><select value={health} onChange={e => setHealth(e.target.value)}><option value="all">All timing</option>{counts.map(({label}) => <option key={label}>{label}</option>)}</select></label>
+                <label className="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search orders" placeholder="Search orders" value={query} onChange={e => setQuery(e.target.value)}/></label>
+                <label><span>Stage</span><select aria-label="Stage" value={stage} onChange={e => setStage(e.target.value)}><option value="all">All stages</option>{[...stages,'ON_HOLD' as const].map(s => <option key={s} value={s}>{stageLabel[s]}</option>)}</select></label>
+                <label><span>Timing</span><select aria-label="Timing" value={health} onChange={e => setHealth(e.target.value)}><option value="all">All timing</option>{counts.map(({label}) => <option key={label}>{label}</option>)}</select></label>
                 <button className="button quiet" onClick={() => {setStage('all');setHealth('all');setQuery('')}}>Clear</button>
               </div>
             </div>
             <div className="table-scroll"><table><thead><tr>{queueView && <th>Rank</th>}<th>Order / customer</th><th>Service</th><th>Stage</th><th>Due date</th><th>Timing</th>{queueView && <th>Priority reasons</th>}<th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>{shown.map(o => <tr key={o.reference}>
-                {queueView && <td><span className="rank">{data.queue.indexOf(o.reference)+1}</span></td>}
-                <td><button className="order-link" onClick={() => setSelected(o.reference)}>{o.reference}</button><span className="customer">{o.customerName}</span>{o.duplicateRefs.length > 0 && <span className="duplicate">Possible duplicate</span>}</td>
-                <td>{serviceLabel[o.service]}</td><td><StageBadge stage={o.stage}/>{o.stage === 'ON_HOLD' && <small className="subline">From {o.heldFrom ? stageLabel[o.heldFrom] : 'unknown'}</small>}</td>
-                <td><strong className={o.health === 'Late' ? 'date-late' : 'date'}>{dateLabel(o.dueDate)}</strong>{o.neededBy && <small className="subline">Need: {dateLabel(o.neededBy)}</small>}</td>
-                <td><Pill health={o.health}/></td>
-                {queueView && <td><strong>{o.priority.score} points</strong><small className="subline">{o.priority.reasons.join(' · ') || 'Routine follow-up'}</small></td>}
+                {queueView && <td data-label="Rank"><span className="rank">{data.queue.indexOf(o.reference)+1}</span></td>}
+                <td data-label="Order / customer"><button className="order-link" onClick={() => setSelected(o.reference)}>{o.reference}</button><span className="customer">{o.customerName}</span>{o.duplicateRefs.length > 0 && <span className="duplicate">Possible duplicate</span>}</td>
+                <td data-label="Service">{serviceLabel[o.service]}</td><td data-label="Stage"><StageBadge stage={o.stage}/>{o.stage === 'ON_HOLD' && <small className="subline">From {o.heldFrom ? stageLabel[o.heldFrom] : 'unknown'}</small>}</td>
+                <td data-label="Due date"><strong className={o.health === 'Late' ? 'date-late' : 'date'}>{dateLabel(o.dueDate)}</strong>{o.neededBy && <small className="subline">Need: {dateLabel(o.neededBy)}</small>}</td>
+                <td data-label="Timing"><Pill health={o.health}/></td>
+                {queueView && <td data-label="Priority reasons"><strong>{o.priority.score} points</strong><small className="subline">{o.priority.reasons.join(' · ') || 'Routine follow-up'}</small></td>}
                 <td><button className="button small" onClick={() => setSelected(o.reference)} aria-label={'Open '+o.reference}>Open →</button></td>
               </tr>)}</tbody></table>
             {!shown.length && <div className="empty">No orders match these filters. <button className="order-link" onClick={() => {setStage('all');setHealth('all');setQuery('')}}>Clear filters</button></div>}
@@ -124,7 +124,7 @@ function OrderDialog({order, staff, setStaff, onClose, onSaved, onRefresh}: {ord
       {order.stage === 'DELIVERED' ? <p className="muted-text">This order is closed. No further changes are allowed.</p> :
       <form className="update-form" onSubmit={submit}>
         <label>Staff name<input value={staff} onChange={e => setStaff(e.target.value)} maxLength={80} required placeholder="Enter your name"/></label>
-        <label>Action<select value={action} onChange={e=>setAction(e.target.value as Command)}>{order.stage === 'ON_HOLD' ? <option value="resume">Resume to {order.heldFrom && stageLabel[order.heldFrom]}</option> : <><option value="advance">Advance to {advance && stageLabel[advance]}</option><option value="hold">Put on hold</option></>}</select></label>
+        <label>Action<select aria-label="Action" value={action} onChange={e=>setAction(e.target.value as Command)}>{order.stage === 'ON_HOLD' ? <option value="resume">Resume to {order.heldFrom && stageLabel[order.heldFrom]}</option> : <><option value="advance">Advance to {advance && stageLabel[advance]}</option><option value="hold">Put on hold</option></>}</select></label>
         {action === 'hold' && <label>Hold reason<textarea value={reason} onChange={e=>setReason(e.target.value)} required maxLength={500} rows={3} placeholder="Why is this order blocked?"/></label>}
         <button className="button primary" disabled={busy}>{busy ? 'Saving…' : 'Save change'}</button>
       </form>}
