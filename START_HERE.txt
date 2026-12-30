@@ -1,0 +1,19 @@
+PAPERTRAIL DESK
+
+1. Extract the entire folder. Install Node.js 24.14 or newer on your computer.
+2. Open a terminal in PaperTrail-Desk.
+3. Run: npm ci
+4. Run: npm test
+5. Run: npm start
+6. Open http://localhost:3000/
+
+Operations:        http://localhost:3000/
+Priority queue:    http://localhost:3000/queue
+Customer tracking: http://localhost:3000/track
+
+Example lookup: PT-1002 / daniel.okoro@example.com
+
+Before submission: read README.md and docs/SUBMISSION.md. Complete your
+own learning reflection, personally test and understand the code, make
+your own GitHub repository, and record the required 3–5 minute demo.
+This is a local demonstration with fictional orders, not production software.
