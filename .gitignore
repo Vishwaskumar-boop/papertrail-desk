@@ -4,3 +4,7 @@ dist/
 *.sqlite-shm
 *.sqlite-wal
 .env
+
+# Hosting-local identity and generated assets
+.openai/hosting.json
+worker/generated-assets.ts

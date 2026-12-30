@@ -2,6 +2,10 @@
 
 A small order-tracking application for the Globeia engineering internship take-home task. It gives operations staff a deadline-aware order list and a ten-item morning worklist, and gives customers a limited status lookup.
 
+## Live demo
+
+[Open PaperTrail Desk — Vishwas](https://papertrail-desk-vishwas.brijesh-1214.chatgpt.site). The public demo uses fictional orders and an isolated browser session; it is not a real customer system. Its Worker/D1 adapter is included below. The original Express/SQLite implementation remains the local development version.
+
 ## Run
 
 Prerequisite: Node.js **24.14+** and npm. From the project directory, use:
@@ -67,13 +71,28 @@ React / TypeScript
 
 Transition requests use 400 for malformed inputs, 404 for unknown order, 409 for stale revision and 422 for invalid moves. Queries are parameterized. The customer lookup gives the same mismatch reply for a wrong reference or email and never sends the customer's email, staff name, hold reason, audit or target dates to the tracker. The tracker does not request the staff list.
 
+## Hosted demonstration adapter
+
+The live demo reuses the same React frontend, sample data and pure business rules, but uses a Cloudflare Worker with a D1 relational database instead of the local Express and SQLite server. `worker/index.ts` implements the same API, with per-browser-session mutation and history isolation. `drizzle/0000_papertrail.sql` is the D1 migration.
+
+From the project directory, after installing dependencies, verify the hosted adapter with:
+
+```sh
+node scripts/build-hosted.mjs
+node scripts/test-hosted.mjs
+```
+
+The production hosting service requires its own project identity and DB binding. The hosting-local manifest is intentionally excluded from this public repository; the Worker expects a D1 binding named `DB`. The included build script also works without the manifest for review. The hosted test uses an in-memory SQLite D1-compatible test double, not the live database.
+
 ## Limitations and next steps
 
-The assignment explicitly permits typed staff names and does not require a login. This is a **local-only demonstration with fictional data**. Staff endpoints are not authenticated; they are not safe for public deployment. The default server binds to 127.0.0.1. Before deployment with real data, add staff accounts and authorization, server-side lookup rate limits, stronger customer verification and HTTPS. No email notification, staff assignment, or live cross-tab updates are included. The next product experiment would validate priority weights against real staff work.
+The assignment explicitly permits typed staff names and does not require a login. The original local server is a **demonstration with fictional data**. Staff endpoints are not authenticated; the local server is not safe for public deployment with real data. The default server binds to 127.0.0.1. The separate live demonstration uses only fictional data and isolated demo sessions. Before deployment with real data, add staff accounts and authorization, server-side lookup rate limits, stronger customer verification and HTTPS. No email notification, staff assignment, or live cross-tab updates are included. The next product experiment would validate priority weights against real staff work.
 
 ## Learning and AI use — complete before submission
 
 **AI disclosure:** ChatGPT generated this separate implementation, tests, design, and documentation in response to the supplied assignment. The sample dataset was recovered from the provided reference ZIP; the application was written separately rather than copying the reference project's source. AI verified all 12 automated tests, the production build, and Chromium browser smoke checks (filtering, hold/resume/advance, history, queue, customer lookup and mobile layout). The initial browser check found page-width overflow on mobile; AI replaced the wide table with stacked mobile order cards and reran the browser check successfully. An environment-provided Chromium launcher was also missing its executable; a temporary test-only Chromium binary was used. Do not claim this was written without AI.
+
+**Repository history:** The four development-stage commits are imports of the original AI-assisted local implementation, not a claim of independent human authorship or a record of personal time spent. The public demo adapter and reviewer link were added separately.
 
 **Your own reflection is required.** Pick a tool that is actually new to you (for example Express or Node's SQLite API, if genuinely new), study its documentation and implement or modify a small feature yourself. Answer:
 1. What tool did you learn, how did you learn it, and what confused you?
